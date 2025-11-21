@@ -866,7 +866,7 @@ PYBIND11_MODULE(_Pyixjpeg, m)
                     Parameters:
                         data: string, image bytes
                     Returns:
-                        [height, width]
+                        [subsampling, height, width]
                 )docdelimiter",
              py::arg("data"))
         .def("decode",
@@ -918,12 +918,12 @@ PYBIND11_MODULE(_Pyixjpeg, m)
                     Encode image
                     Parameters:
                         input: numpy array, unsigned char buffer data
-                        length: int, data buffer length
                         output: string, dst jpeg patch
                         width: int, image width
                         height: int, image height
                         subSampling: string, image sampling foramt such 420 and so on
                         srcFmt: string, image frame forate such as yuv,nv12,nv21 and so on
+                        quality: int, jpeg encode quality
                 )docdelimiter",
              py::arg("input"),
              py::arg("output"),

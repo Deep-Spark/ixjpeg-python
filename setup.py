@@ -15,6 +15,7 @@
 
 from setuptools import setup, Extension, find_packages
 import os
+
 possible_paths = ['LD_LIBRARY_PATH', 'LIBRARY_PATH', 'CUDA_PATH']
 inc_dirs = []
 lib_dirs = []
@@ -27,14 +28,21 @@ for p in possible_paths:
         if d.endswith(('corex/lib64', 'corex/lib64/')):
             lib_dirs.append(d)
             inc_dirs.append(d.replace('lib64', 'include'))
+        if d.endswith(('corex/lib', 'corex/lib/')):
+            lib_dirs.append(d)
+            inc_dirs.append(d.replace('lib', 'include'))
 
 print("include dirs: ", inc_dirs)
 print("library dirs: ", lib_dirs)
 
+def get_pybind11_include():
+    import pybind11
+    return pybind11.get_include()
+
 functions_module = Extension(
     name="_Pyixjpeg",
     sources=["pyixjpeg.cpp"],
-    include_dirs=inc_dirs,
+    include_dirs=[get_pybind11_include()] + inc_dirs,
     libraries=["pthread", "cudart", "nvjpeg"],
     library_dirs=lib_dirs,
     extra_compile_args=["-Wl,--fatal-warning", "-fPIC", "-Wall", "-MD", "-std=c++11"],

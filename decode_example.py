@@ -139,7 +139,6 @@ def get_image_out_size(h, w, subsampling, fmt):
               [6, 0, 0],       #BGRI
               [2, 4, 0],       #NV12
               [2, 4, 0] ]      #NV21
-    out_size = 0
     heights = [0, 0, 0]
     widths = [0, 0, 0]
     for i in range(0, 3):
@@ -156,7 +155,7 @@ def get_image_out_size(h, w, subsampling, fmt):
             heights[i] = heights[i] * h_mul[fmt][i] / 2
             widths[i] = widths[i] * w_mul[fmt][i]   / 2
     out_size = 0
-    channels = [];
+    channels = []
     channels.append([h,w])
     for i in range(0, 3):
         heights[i] = int(heights[i])
@@ -189,11 +188,11 @@ def prepare_tensor(file_bin_list, decoder):
     return tensor_list, channels_info
 
 def get_output_format(fmt_name, o_fmt):
-    fmt_dict = {"unchanged":o_fmt.UNCHANGED,"yuv":o_fmt.YUV,"rgb":o_fmt.RGB,"bgr":o_fmt.BGR,"rgbi":o_fmt.RGBI,"bgri":o_fmt.BGRI,"nv12":o_fmt.NV12,"nv21":o_fmt.NV21};
+    fmt_dict = {"unchanged":o_fmt.UNCHANGED,"yuv":o_fmt.YUV,"rgb":o_fmt.RGB,"bgr":o_fmt.BGR,"rgbi":o_fmt.RGBI,"bgri":o_fmt.BGRI,"nv12":o_fmt.NV12,"nv21":o_fmt.NV21}
     if fmt_name in fmt_dict:
         return fmt_dict[fmt_name]
     else:
-        print("supported output format only: unchanged, yuv, rgb, bgr, rgbi, bgri, nv12, nv21");
+        print("supported output format only: unchanged, yuv, rgb, bgr, rgbi, bgri, nv12, nv21")
 
     return None
 
