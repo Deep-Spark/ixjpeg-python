@@ -222,10 +222,10 @@ double Decoder::batch_decode(const std::vector<std::string>&        data_list,
     // std::vector<unsigned long long> out_image_list;
     std::vector<nvjpegImage_t> nv_image_list;  // reserve(batch_size);
 
-    raw_inputs.reserve(batch_size);
-    image_len_list.reserve(batch_size);
+    raw_inputs.resize(batch_size);
+    image_len_list.resize(batch_size);
     // out_image_list.reserve(batch_size);
-    nv_image_list.reserve(batch_size);
+    nv_image_list.resize(batch_size);
     int idx = 0;
     for (const auto& data : data_list)
     {
@@ -387,7 +387,7 @@ int Encoder::EncodeOneRgb(const unsigned char* inData,
     }
 
     nvjpegImage_t imgdesc = {{pBuffer, pBuffer + pitch[0], pBuffer + pitch[0] + pitch[1], 0},
-                             {(unsigned int)is_interleaved(inputFmt)?widths[0]*3:widths[0],
+                             {(unsigned int)(is_interleaved(inputFmt)?widths[0]*3:widths[0]),
                               (unsigned int)widths[0],
                               (unsigned int)widths[0],
                               (unsigned int)0}};
@@ -776,6 +776,14 @@ int Encoder::get_buffer_params(jpegEncParam* EncCfg, unsigned int* pWidths, unsi
 
 int Encoder::encode(py::array_t<unsigned char>& input, const std::string& output, int width, int height, const std::string&srcFmt, const std::string& subSampling, int quality)
 {
+    // 获取 buffer 信息需要持有 GIL
+    py::buffer_info buf = input.request();
+    int dataLength = buf.size;
+    unsigned char* inData = static_cast<unsigned char*>(buf.ptr);
+
+    // 手动释放 GIL，以便后续耗时操作不阻塞 Python 解释器
+    py::gil_scoped_release release;
+
     nvjpegChromaSubsampling_t nvSampling;
     nvjpegOutputFormat_t nvSrcFmt;
     int frameFmt = 0;
@@ -789,10 +797,6 @@ int Encoder::encode(py::array_t<unsigned char>& input, const std::string& output
     EncCfg.quality = quality;
     IXJPEG(cujpegEncoderParamsSetFrameFormat(encode_params, frameFmt, cuda_stream));
     IXJPEG(nvjpegEncoderParamsSetQuality(encode_params, EncCfg.quality, cuda_stream));
-
-    py::buffer_info buf = input.request();
-    int dataLength = buf.size;
-    unsigned char* inData = static_cast<unsigned char*>(buf.ptr);
 
     if( NVJPEG_OUTPUT_YUV == nvSrcFmt)
     {
@@ -912,7 +916,6 @@ PYBIND11_MODULE(_Pyixjpeg, m)
              py::arg("use_default_stream") = false)
         .def("encode",
              &Encoder::encode,
-             py::call_guard<py::gil_scoped_release>(),
              py::return_value_policy::take_ownership,
              R"docdelimiter(
                     Encode image
