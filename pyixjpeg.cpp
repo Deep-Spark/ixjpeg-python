@@ -17,7 +17,6 @@
 #include "pyixjpeg.h"
 #include <cctype>
 
-#define NVJPEG_BACKEND_HARDWARE 3
 //#define PIPELINE_ENCODE
 
 namespace pyixjpeg
@@ -795,7 +794,7 @@ int Encoder::encode(py::array_t<unsigned char>& input, const std::string& output
     EncCfg.frame_rate   = 30;
     EncCfg.frame_format = frameFmt;
     EncCfg.quality = quality;
-    IXJPEG(cujpegEncoderParamsSetFrameFormat(encode_params, frameFmt, cuda_stream));
+    IXJPEG(IxjpegEncoderParamsSetFrameFormat(encode_params, frameFmt, cuda_stream));
     IXJPEG(nvjpegEncoderParamsSetQuality(encode_params, EncCfg.quality, cuda_stream));
 
     if( NVJPEG_OUTPUT_YUV == nvSrcFmt)
