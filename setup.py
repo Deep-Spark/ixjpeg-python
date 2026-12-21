@@ -45,7 +45,8 @@ functions_module = Extension(
     include_dirs=[get_pybind11_include()] + inc_dirs,
     libraries=["pthread", "cudart", "nvjpeg"],
     library_dirs=lib_dirs,
-    extra_compile_args=["-Wl,--fatal-warning", "-fPIC", "-Wall", "-MD", "-std=c++11"],
+    extra_compile_args=["-fPIC", "-Wall", "-MD", "-std=c++11"],
+    extra_link_args=["-Wl,--fatal-warning"],
 )
 
 setup(
@@ -68,5 +69,9 @@ setup(
        "iluvatar"
     ],
     packages=find_packages(),
+    py_modules=["decode_example", "encode_example"],
     ext_modules=[functions_module],
+    data_files=[
+        ("", ["usage.txt"])
+    ]
 )
