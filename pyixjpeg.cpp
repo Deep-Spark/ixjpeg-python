@@ -111,8 +111,6 @@ static inline void assign_memory(unsigned char*            start,
     heights[0]   = h0;
     widths[0]    = w0;
     int channels = 3;
-    if(fmt ==  OUTPUT_YUV && subsampling != NVJPEG_CSS_420 && subsampling != NVJPEG_CSS_GRAY)
-        subsampling = NVJPEG_CSS_420;//yuv output just support 420
     // printf("subsampling = %d\n", subsampling);
     for (int i = 0; i < channels; ++i)
     {
